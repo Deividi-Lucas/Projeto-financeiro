@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Controle financeiro pessoal com inteligência artificial para análise de gastos e recomendações.">
+  <title>FinanceAI - Controle Financeiro Inteligente</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Mobile Menu Toggle -->
+  <button class="mobile-toggle" id="mobile-toggle" aria-label="Abrir menu">
+    <i data-lucide="menu" width="22" height="22"></i>
+  </button>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <h1><i data-lucide="wallet" width="24" height="24"></i> FinanceAI</h1>
+        <span>Controle financeiro inteligente</span>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard" id="nav-dashboard">
+          <i data-lucide="layout-dashboard" width="20" height="20"></i> Dashboard
+        </button>
+        <button class="nav-item" data-page="transactions" id="nav-transactions">
+          <i data-lucide="arrow-left-right" width="20" height="20"></i> Transações
+        </button>
+        <button class="nav-item" data-page="budget" id="nav-budget">
+          <i data-lucide="target" width="20" height="20"></i> Orçamento
+        </button>
+        <button class="nav-item" data-page="ai" id="nav-ai">
+          <i data-lucide="bot" width="20" height="20"></i> Consultor IA
+        </button>
+        <button class="nav-item" data-page="settings" id="nav-settings">
+          <i data-lucide="settings" width="20" height="20"></i> Configurações
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ======= DASHBOARD ======= -->
+      <section class="page-section active" id="page-dashboard">
+        <div class="page-header">
+          <h2>Dashboard</h2>
+          <div class="month-selector">
+            <button id="prev-month" aria-label="Mês anterior"><i data-lucide="chevron-left" width="20" height="20"></i></button>
+            <span class="month-label" id="month-label">Maio 2026</span>
+            <button id="next-month" aria-label="Próximo mês"><i data-lucide="chevron-right" width="20" height="20"></i></button>
+          </div>
+        </div>
+
+        <div class="summary-grid" id="summary-grid">
+          <div class="summary-card income">
+            <div class="label"><i data-lucide="trending-up" width="16" height="16"></i> Receitas</div>
+            <div class="value" id="total-income">R$ 0,00</div>
+          </div>
+          <div class="summary-card expense">
+            <div class="label"><i data-lucide="trending-down" width="16" height="16"></i> Despesas</div>
+            <div class="value" id="total-expense">R$ 0,00</div>
+          </div>
+          <div class="summary-card balance" id="balance-card">
+            <div class="label"><i data-lucide="scale" width="16" height="16"></i> Saldo</div>
+            <div class="value" id="total-balance">R$ 0,00</div>
+          </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alerts-section" id="alerts-section"></div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Despesas por Categoria</span></div>
+            <div class="chart-container"><canvas id="chart-categories"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Orçado vs Realizado</span></div>
+            <div class="chart-container"><canvas id="chart-comparison"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="card" style="margin-top: 1.5rem;">
+          <div class="card-header">
+            <span class="card-title">Últimas Transações</span>
+            <button class="btn btn-outline btn-sm" data-page="transactions" id="btn-see-all">Ver Todas</button>
+          </div>
+          <div id="recent-transactions">
+            <div class="empty-state">
+              <i data-lucide="receipt" width="48" height="48"></i>
+              <h3>Nenhuma transação</h3>
+              <p>Adicione sua primeira transação</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= TRANSACTIONS ======= -->
+      <section class="page-section" id="page-transactions">
+        <div class="page-header">
+          <h2>Transações</h2>
+          <button class="btn btn-primary" id="btn-new-transaction">
+            <i data-lucide="plus" width="18" height="18"></i> Nova Transação
+          </button>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div id="transactions-list">
+            <div class="empty-state">
+              <i data-lucide="receipt" width="48" height="48"></i>
+              <h3>Nenhuma transação neste mês</h3>
+              <p>Clique em "Nova Transação" para começar</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= BUDGET ======= -->
+      <section class="page-section" id="page-budget">
+        <div class="page-header">
+          <h2>Orçamento</h2>
+          <div style="display:flex;gap:0.75rem;">
+            <button class="btn btn-outline btn-sm" id="btn-copy-budget">
+              <i data-lucide="copy" width="16" height="16"></i> Copiar Mês Anterior
+            </button>
+          </div>
+        </div>
+        <div class="budget-grid" id="budget-grid"></div>
+      </section>
+
+      <!-- ======= AI CONSULTANT ======= -->
+      <section class="page-section" id="page-ai">
+        <div class="page-header">
+          <h2><i data-lucide="bot" width="24" height="24" style="vertical-align:middle;margin-right:0.5rem;"></i>Consultor Financeiro IA</h2>
+        </div>
+        <div class="ai-chat-container">
+          <div class="ai-quick-actions">
+            <button class="quick-action-btn" data-prompt="Analise meus gastos deste mês e me diga onde posso melhorar">📊 Analisar gastos do mês</button>
+            <button class="quick-action-btn" data-prompt="Quais categorias ultrapassaram o orçamento? Me dê sugestões para controlar">⚠️ Categorias que estouraram</button>
+            <button class="quick-action-btn" data-prompt="Me dê dicas práticas para economizar baseado nos meus gastos">💡 Dicas para economizar</button>
+            <button class="quick-action-btn" data-prompt="Faça um resumo geral da minha saúde financeira neste mês">🏥 Saúde financeira</button>
+          </div>
+          <div class="ai-messages" id="ai-messages">
+            <div class="ai-message assistant">
+              <p>👋 Olá! Sou seu consultor financeiro com IA. Posso analisar seus gastos, identificar onde você ultrapassou o orçamento e dar recomendações personalizadas.</p>
+              <p>Use os botões acima ou escreva sua pergunta abaixo!</p>
+            </div>
+          </div>
+          <div class="ai-input-area">
+            <input type="text" id="ai-input" placeholder="Pergunte sobre suas finanças..." autocomplete="off">
+            <button class="btn btn-primary" id="ai-send-btn">
+              <i data-lucide="send" width="18" height="18"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======= SETTINGS ======= -->
+      <section class="page-section" id="page-settings">
+        <div class="page-header">
+          <h2>Configurações</h2>
+        </div>
+
+        <div class="card settings-section">
+          <h3>👤 Perfil</h3>
+          <div class="form-group">
+            <label for="setting-name">Seu Nome</label>
+            <input type="text" class="form-control" id="setting-name" placeholder="Ex: Deividi">
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-save-name">Salvar</button>
+        </div>
+
+        <div class="card settings-section">
+          <h3>📦 Dados</h3>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="btn-export">
+              <i data-lucide="download" width="16" height="16"></i> Exportar XLSX
+            </button>
+            <button class="btn btn-danger btn-sm" id="btn-clear-data" style="margin-left:auto;">
+              <i data-lucide="trash-2" width="16" height="16"></i> Limpar Todos os Dados
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Transaction Modal -->
+  <div class="modal-overlay" id="transaction-modal" style="display:none;">
+    <div class="modal">
+      <h3 id="modal-title">Nova Transação</h3>
+      <input type="hidden" id="edit-transaction-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tx-type">Tipo</label>
+          <select class="form-control" id="tx-type">
+            <option value="expense">Despesa</option>
+            <option value="income">Receita</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tx-amount">Valor (R$)</label>
+          <input type="number" class="form-control" id="tx-amount" placeholder="0,00" step="0.01" min="0.01">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tx-category">Categoria</label>
+          <select class="form-control" id="tx-category"></select>
+        </div>
+        <div class="form-group">
+          <label for="tx-date">Data</label>
+          <input type="date" class="form-control" id="tx-date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="tx-description">Descrição</label>
+        <input type="text" class="form-control" id="tx-description" placeholder="Ex: Supermercado, Uber...">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="modal-cancel">Cancelar</button>
+        <button class="btn btn-primary" id="modal-save">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
